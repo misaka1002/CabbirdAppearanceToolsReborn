@@ -1,0 +1,20 @@
+# Windows / CMake build outputs
+.build/
+build/
+.vs/
+*.user
+*.suo
+*.vcxproj.user
+
+# Packaging outputs (produced by packaging/package.ps1 on Windows)
+dist/*.zip
+dist/AppearanceToolsReborn/
+
+# CMake configure probe / local caches
+.cmake-check/
+CMakeCache.txt
+CMakeFiles/
+
+# Python
+__pycache__/
+*.pyc

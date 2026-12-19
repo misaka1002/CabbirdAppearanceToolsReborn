@@ -1,0 +1,26 @@
+[
+  {
+    "Name": "Appearance Tools (Reborn)",
+    "InternalName": "com.community.appearance-tools",
+    "Version": "1.6.0",
+    "Author": "Cabbird / CarolBicsi (community port)",
+    "Punchline": "Cabbird v1.6.0 可用的外观工具移植版：主角衣柜、角色/奇波皮肤、宿舍外观与角色试用",
+    "Description": "Community port of the retired Appearance Tools plugin for Cabbird host v1.6.0. Local wardrobe, hero/pet skins, dorm backgrounds and trial heroes. Does not modify server data or game files. AGPL-3.0-only.",
+    "Games": [
+      "ap"
+    ],
+    "ApiMajor": 1,
+    "Tags": [
+      "appearance",
+      "wardrobe",
+      "skins",
+      "dorm",
+      "ui"
+    ],
+    "RepoUrl": "https://github.com/OWNER/REPOSITORY",
+    "IconUrl": "",
+    "DownloadLinkInstall": "https://github.com/OWNER/REPOSITORY/releases/download/v1.6.0/com.community.appearance-tools-1.6.0.zip",
+    "DownloadLinkUpdate": "https://github.com/OWNER/REPOSITORY/releases/download/v1.6.0/com.community.appearance-tools-1.6.0.zip",
+    "AcceptsFeedback": true
+  }
+]

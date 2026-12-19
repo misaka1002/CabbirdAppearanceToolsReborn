@@ -1,0 +1,91 @@
+name: Plugin
+
+# Build the Windows x64 plugin with the Cabbird v1.6.0 SDK, package the ZIP and
+# pluginmaster.json, upload them as a build artifact, and (on a v* tag) publish
+# them to the GitHub Release so the host can install from the latest-release URL.
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CABBIRD_SDK_TAG: v1.6.0
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the published Cabbird SDK and tools
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force .temp/dependencies | Out-Null
+          $version = $env:CABBIRD_SDK_TAG.TrimStart('v')
+          gh release download $env:CABBIRD_SDK_TAG --repo CabbirdAP/Cabbird `
+            --pattern "Cabbird-$version-sdk.zip" `
+            --pattern "Cabbird-$version-tools.zip" `
+            --dir .temp/dependencies
+          if ($LASTEXITCODE -ne 0) { throw 'SDK/tools download failed' }
+          Expand-Archive ".temp/dependencies/Cabbird-$version-sdk.zip" .temp/dependencies/sdk
+          Expand-Archive ".temp/dependencies/Cabbird-$version-tools.zip" .temp/dependencies/tools
+
+      - name: Configure (windows-vs2022)
+        shell: pwsh
+        run: cmake --preset windows-vs2022 "-DCabbirdSDK_DIR=$env:GITHUB_WORKSPACE/.temp/dependencies/sdk/lib/cmake/CabbirdSDK"
+
+      - name: Build (RelWithDebInfo)
+        shell: pwsh
+        run: cmake --build --preset windows-vs2022-relwithdebinfo --parallel
+
+      - name: Package ZIP and generate pluginmaster.json
+        shell: pwsh
+        run: |
+          $pkgArgs = @{
+            BuildDir   = '.build/windows-vs2022'
+            Repository = $env:GITHUB_REPOSITORY
+            ToolsDir   = '.temp/dependencies/tools'
+          }
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $pkgArgs.Tag = $env:GITHUB_REF_NAME
+          }
+          ./packaging/package.ps1 @pkgArgs
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-windows-x64
+          path: |
+            dist/*.zip
+            dist/pluginmaster.json
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: windows-2022
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: plugin-windows-x64
+          path: dist
+
+      - name: Publish ZIP and pluginmaster.json to the Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          fail_on_unmatched_files: true
+          files: |
+            dist/*.zip
+            dist/pluginmaster.json

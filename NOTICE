@@ -1,0 +1,39 @@
+CabbirdAppearanceToolsReborn - 第三方插件移植工程
+====================================================
+
+本工程是 Cabbird（https://github.com/CabbirdAP/Cabbird）v1.5.0 内置插件
+AppearanceTools（目录 plugins/AppearanceTools/）的社区移植衍生件，
+目标宿主为 Cabbird v1.6.0（Windows x64，Unity 2022.3 IL2CPP，C ABI v1）。
+
+原始插件署名（AGPL-3.0-only）：
+  Author: Cabbird / CarolBicsi
+  Source: Cabbird repository tag v1.5.0, plugins/AppearanceTools/
+  License: AGPL-3.0-only（见 LICENSE 文件，全文取自 Cabbird 仓库）
+
+本衍生件的修改内容：
+  1. 插件 ID 由 "cabbird.appearance-tools" 改为 "com.community.appearance-tools"
+     （v1.6.0 宿主在 src/plugin/plugin_load_policy.cpp 中对旧 ID 精确拉黑，
+     仅改 manifest 或目录名无效，必须重新编译 DLL 描述符）。
+  2. 插件包版本由 1.0.0 改为 1.6.0（manifest.json 与 plugin.cpp 中
+     CabbirdPluginEntryV1 描述符版本保持完全一致）。
+  3. 插件显示名改为 "Appearance Tools (Reborn)"；窗口 ID（"appearance-tools"）
+     属于宿主窗口标识，与插件 ID 无关，保持不变。
+  4. 新增独立 CMake 工程（CMakeLists.txt / CMakePresets.json / build.cmd），
+     消费已安装的 CabbirdSDK CONFIG 包；nlohmann/json 3.11.3 由
+     find_package 或 FetchContent 提供。
+  5. 随工程 vendored 了独立 SDK 包未安装的插件支持头
+     third_party/include/cabbird/plugin_support/
+     （feature_hotkeys.hpp、spatial.hpp、entity_position.hpp），
+     它们来自 Cabbird v1.6.0 include/ 目录，同样为 AGPL-3.0-only。
+  6. 新增中文 README.md、打包脚本 packaging/package.ps1 与插件源索引
+     packaging/pluginmaster.json 模板。
+
+未修改的部分：
+  - 插件全部业务源码（plugin.cpp 除 ID/版本/显示名外、runtime.*、world*.cpp、
+    appearance_unlock_policy.hpp）、locales/ 与 profile/compatibility.profile.json
+    均原样保留（仅复制，未做游戏结构层面的改动）。
+  - 未修改任何游戏官方文件，未实现反作弊绕过、注入检测规避、联机作弊或付费破解。
+
+第三方组件：
+  - nlohmann/json 3.11.3（MIT License），由 CMake 在构建时获取或由系统提供。
+  - Cabbird SDK 头文件与 CMake 助手（AGPL-3.0-only），由用户自行获取的 SDK 包提供。
