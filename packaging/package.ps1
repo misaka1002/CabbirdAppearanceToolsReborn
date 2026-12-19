@@ -117,8 +117,12 @@ if ($Repository) {
 
 $templatePath = Join-Path $root "packaging/pluginmaster.json"
 if (Test-Path $templatePath) {
-    $catalog = Get-Content -Raw -Encoding UTF8 $templatePath | ConvertFrom-Json
-    if ($catalog -isnot [System.Array] -or $catalog.Count -lt 1) {
+    # ConvertFrom-Json enumerates a single-element JSON array and returns one
+    # PSCustomObject instead of an array (both Windows PowerShell 5.1 and
+    # PowerShell 7.x). Wrap the pipeline result in @(...) so the catalog is
+    # always an array, and guard against an empty/null entry.
+    $catalog = @(Get-Content -Raw -Encoding UTF8 $templatePath | ConvertFrom-Json)
+    if ($catalog.Count -lt 1 -or $null -eq $catalog[0]) {
         throw "packaging/pluginmaster.json must be a JSON array with at least one entry."
     }
     $entry = $catalog[0]
